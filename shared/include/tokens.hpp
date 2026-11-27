@@ -33,8 +33,8 @@ enum class TokenType {
 };
 
 struct SourceLocation {
-    int offset;
-    int line;
+    std::size_t offset;
+    std::size_t line;
 };
 
 struct Token {
