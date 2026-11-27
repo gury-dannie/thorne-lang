@@ -14,9 +14,13 @@ enum class TokenType {
     Int, Int32,
     Float, Float32,
 
+    Str, Char,
+
     // Type Literals
     IntLiteral, Int32Literal,
     FloatLiteral, Float32Literal,
+
+    StrLiteral, CharLiteral,
 
     // Math signs
     Plus, Minus, 

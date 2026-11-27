@@ -15,18 +15,28 @@ using std::string_view;
 int main(int argc, char** argv) {
     string code = {
 R"(
-    int a = 5;
+    let float a = 5.25;
+    let float b = 15;
+    let str name = "hello world!"; 
+    let char name = 'a';
+    let char name = '\n';
+    
+    let char name = 'a;
+    let char name = "abc;
 )"
     };
-    
-    string_view command = argv[1];
-    if (command == "run") {
-        Lexer lexer(code);
-        lexer.tokenize();
-        
-        return 0;
+
+    DiagnosticEngine diagnostics;
+    Lexer lexer(code, diagnostics);
+    lexer.tokenize();
+
+    if (diagnostics.has_errors()) {
+        diagnostics.print_all();
     }
 
-    cerr << "Wrong command!" << endl;
-    return 1;
+    /*string_view command = argv[1];
+    if (command == "run") {
+        return 0;
+    }*/
+    return 0;
 }

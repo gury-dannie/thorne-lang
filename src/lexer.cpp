@@ -1,5 +1,3 @@
-#include "lexer.hpp"
-
 #include <iostream>
 
 #include <unordered_map>
@@ -10,6 +8,8 @@
 #include <cctype>
 #include <cstddef>
 #include <utility>
+
+#include "lexer.hpp"
 
 using std::vector;
 using std::unordered_map;
@@ -28,6 +28,15 @@ Token Lexer::make_token(TokenType type) const {
         .name = source.substr(start_offset, offset - start_offset),
         .location = SourceLocation{start_offset, start_line}
     };
+}
+
+Token Lexer::error_token(string message) const {
+    diagnostics.report(
+        ErrorStage::Lexer,
+        SourceLocation{start_offset, start_line},
+        move(message)
+    );
+    return make_token(TokenType::Unknown);
 }
 
 TokenType Lexer::get_keyword(string_view keyword) {
@@ -66,17 +75,13 @@ Token Lexer::scan_token() {
 
     // Number:
     if(isdigit(static_cast<unsigned char>(c))) {
-        while(isdigit(static_cast<unsigned char>(peek()))) {
-            next();
-        }
+        while(isdigit(static_cast<unsigned char>(peek()))) { next(); }
         
-        if(peek() == '.' && isdigit(static_cast<unsigned char>(peek() + 1))) {
+        // Float check
+        if(peek() == '.' && isdigit(static_cast<unsigned char>(peek(1)))) {
             next();
 
-            while(isdigit(static_cast<unsigned char>(peek()))) {
-                next();
-            }
-
+            while(isdigit(static_cast<unsigned char>(peek()))) { next(); }
             return make_token(TokenType::FloatLiteral);
         }
 
@@ -85,6 +90,40 @@ Token Lexer::scan_token() {
 
     // Symbol
     switch(c) {
+        case '"': {
+            while (peek() != '"' && !is_at_end()) {
+                if (peek() == '\\' && peek(1) != '\0') {
+                    next();
+                }
+                next();
+            }
+
+            if (is_at_end()) {
+                return error_token("Unterminated string literal");
+            }
+
+            next(); 
+            return make_token(TokenType::StrLiteral);
+        }
+        case '\'': {
+            if (is_at_end() || peek() == '\'') {
+                return error_token("Empty char literal");
+            }
+
+            if (peek() == '\\') {
+                next();
+            }
+
+            next();
+
+            if (peek() != '\'') {
+                return error_token("Unterminated char literal");
+            }
+
+            next();
+            return make_token(TokenType::CharLiteral);
+        }
+
         case '=': return make_token(TokenType::Equals);
         
         case '+': return make_token(TokenType::Plus);
@@ -99,7 +138,7 @@ Token Lexer::scan_token() {
         case '!': return make_token(TokenType::Bang);
         case ';': return make_token(TokenType::Semicolon);
 
-        default:  return make_token(TokenType::Unknown);
+        default:  return error_token(std::string("Unexpected character '") + c + "'");;
     }
 }
 
@@ -112,7 +151,9 @@ vector<Token> Lexer::tokenize() {
 
         Token token = scan_token();
         tokenized.push_back(token);
+
         std::cout << "[" << token.name << "]"; 
+        if (token.type == TokenType::Semicolon) { std::cout << '\n'; }
     };
 
     return tokenized;
