@@ -1,0 +1,46 @@
+#ifndef TOKENS_HPP
+#define TOKENS_HPP
+
+#include <string>
+
+using std::string;
+using std::move;
+
+enum class TokenType {
+    // Keywords
+    Let,
+
+    // Types 
+    Int, Int32,
+    Float, Float32,
+
+    // Type Literals
+    IntLiteral, Int32Literal,
+    FloatLiteral, Float32Literal,
+
+    // Math signs
+    Plus, Minus, 
+    Star, Slash,
+    Equals, Bang,
+    
+    // Syntax
+    Semicolon, 
+    LParen, RParen,
+
+    // Base
+    Identifier,
+    Unknown
+};
+
+struct SourceLocation {
+    int offset;
+    int line;
+};
+
+struct Token {
+    TokenType type;
+    string name;
+    SourceLocation location;
+};
+
+#endif

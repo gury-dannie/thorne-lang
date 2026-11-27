@@ -1,0 +1,4 @@
+# CMake Build
+build/
+cmake-build-*/
+out/
