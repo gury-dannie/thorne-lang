@@ -3,8 +3,7 @@
 
 #include <string>
 
-using std::string;
-using std::move;
+namespace lang {
 
 enum class TokenType {
     // Keywords
@@ -14,13 +13,12 @@ enum class TokenType {
     Int, Int32,
     Float, Float32,
 
-    Str, Char,
+    Str, Char, Bool,
 
     // Type Literals
-    IntLiteral, Int32Literal,
-    FloatLiteral, Float32Literal,
-
+    IntLiteral, FloatLiteral,
     StrLiteral, CharLiteral,
+    BoolLiteral,
 
     // Math signs
     Plus, Minus, 
@@ -43,8 +41,9 @@ struct SourceLocation {
 
 struct Token {
     TokenType type;
-    string name;
+    std::string name;
     SourceLocation location;
 };
 
+}
 #endif

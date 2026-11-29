@@ -7,6 +7,8 @@
 
 #include "tokens.hpp"
 
+namespace lang {
+
 enum class ErrorStage {
     Lexer
 };
@@ -44,4 +46,5 @@ public:
     }
 };
 
+}
 #endif

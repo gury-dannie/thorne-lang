@@ -12,6 +12,8 @@
 #include "diagnostics.hpp"
 #include "tokens.hpp"
 
+namespace lang {
+
 class Lexer {
 private:
     std::string source;
@@ -54,4 +56,5 @@ public:
     std::vector<Token> tokenize();
 };
 
+}
 #endif

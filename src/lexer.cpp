@@ -22,6 +22,8 @@ using std::isspace;
 using std::isdigit;
 using std::move;
 
+namespace lang {
+
 Token Lexer::make_token(TokenType type) const {
     return Token{
         .type = type,
@@ -157,4 +159,6 @@ vector<Token> Lexer::tokenize() {
     };
 
     return tokenized;
+}
+
 }
