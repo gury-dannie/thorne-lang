@@ -17,7 +17,7 @@ struct Diagnostic {
     Severity severity;
     Stage stage;
     SourceLocation location;
-    std::string message;
+    std::string_view message;
 };
 
 class DiagnosticEngine {
@@ -34,12 +34,12 @@ private:
         }
     }
 public:
-    void report(Stage stage, SourceLocation location, std::string message, Severity severity = Severity::Error) {
+    void report(Stage stage, SourceLocation location, std::string_view message, Severity severity = Severity::Error) {
         diagnostics.push_back(Diagnostic{
             .severity = severity,
             .stage = stage,
             .location = location,
-            .message = std::move(message)
+            .message = message
         });
     }
 

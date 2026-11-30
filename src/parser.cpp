@@ -2,8 +2,8 @@
 
 namespace lang {
 
-Program Parser::parse() {
-    Program program;
+ast::Program Parser::parse() {
+    ast::Program program;
     while(!is_at_end()) {
         switch(peek().type) {
             case TokenType::Let:

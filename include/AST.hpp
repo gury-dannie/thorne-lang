@@ -1,6 +1,7 @@
 #ifndef AST_HPP
 #define AST_HPP
 
+#include <vector>
 #include <string>
 #include <memory>
 #include <variant>
@@ -80,6 +81,12 @@ struct Stmt {
 };
 
 // --- Declarations & Statements ---
+struct ExprStmt : Stmt {
+    std::unique_ptr<Expr> expr;
+
+    explicit ExprStmt(std::unique_ptr<Expr> e) : expr(std::move(e)) {}
+};
+
 struct VarDecl : Stmt {
     std::string name;
     Type type;
@@ -90,7 +97,7 @@ struct VarDecl : Stmt {
         : name(std::move(n)), type(std::move(t)), init(std::move(i)), is_const(is_const) {}
 };
 
-// NOTE: for Params i'll do : `using Params = VarDecl;` 
+/// NOTE: for Params i'll do : `using Params = VarDecl;` 
 
 // --- Expressions ---
 struct LiteralExpr : Expr {
@@ -125,10 +132,12 @@ struct BinaryExpr : Expr {
         : op(o), left(std::move(l)), right(std::move(r)) {}
 };
 
-struct ExprStmt : Stmt {
-    std::unique_ptr<Expr> expr;
-
-    explicit ExprStmt(std::unique_ptr<Expr> e) : expr(std::move(e)) {}
+// --- Program ---
+struct Program {
+    std::vector<ast::VarDecl> globals;
+    
+    /// TODO: Later
+    // std::vector<ast::FuncDecl> functions; 
 };
 
 }
