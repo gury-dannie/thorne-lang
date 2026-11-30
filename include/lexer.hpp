@@ -25,7 +25,7 @@ private:
     std::size_t offset = 0;
     std::size_t line = 1;
 
-    // Helpers
+    // --- Helpers ---
     bool is_at_end() const { return offset >= source.size(); }
     void skip_whitespace() { 
         while(!is_at_end() && std::isspace(static_cast<unsigned char>(peek()))) {
@@ -43,12 +43,12 @@ private:
         return offset + lookahead >= source.size() ? '\0' : source[offset + lookahead]; 
     }
 
-    // Tokenizer Helpers
+    // --- Tokenizer Helpers ---
     TokenType get_keyword(std::string_view keyword);
 
     Token scan_token();
     Token make_token(TokenType type) const;
-    Token error_token(string message) const;
+    Token error_token(std::string message) const;
 public:
     Lexer(std::string s, DiagnosticEngine& d) 
         : source(std::move(s)), diagnostics(d) {}

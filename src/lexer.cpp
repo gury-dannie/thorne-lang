@@ -34,12 +34,12 @@ Token Lexer::make_token(TokenType type) const {
 
 Token Lexer::error_token(string message) const {
     diagnostics.report(
-        ErrorStage::Lexer,
+        Stage::Lexer,
         SourceLocation{start_offset, start_line},
         move(message)
     );
     return make_token(TokenType::Unknown);
-}
+} // For DiagnosticEngine
 
 TokenType Lexer::get_keyword(string_view keyword) {
     static const unordered_map<string_view, TokenType> keywords = {

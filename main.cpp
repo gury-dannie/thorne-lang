@@ -26,11 +26,11 @@ R"(
 )"
     };
 
-    DiagnosticEngine diagnostics;
-    Lexer lexer(code, diagnostics);
+    lang::DiagnosticEngine diagnostics;
+    lang::Lexer lexer(code, diagnostics);
     lexer.tokenize();
 
-    if (diagnostics.has_errors()) {
+    if (diagnostics.has_diagnostics()) {
         diagnostics.print_all();
     }
 

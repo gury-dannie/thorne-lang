@@ -7,6 +7,13 @@ What if i add
 {
 <code>
 }
+
+OR
+
+// <section>
+{
+<code>
+}
 ```
 
 Just for visual like #region/#endregion in MSVC.
