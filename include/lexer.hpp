@@ -50,8 +50,8 @@ private:
     Token make_token(TokenType type) const;
     Token error_token(std::string message) const;
 public:
-    Lexer(std::string s, DiagnosticEngine& d) 
-        : source(std::move(s)), diagnostics(d) {}
+    Lexer(std::string source, DiagnosticEngine& diagnostics) 
+        : source(std::move(source)), diagnostics(diagnostics) {}
 
     std::vector<Token> tokenize();
 };

@@ -1,15 +1,11 @@
+#ifdef LANG_DEBUG
 #include <iostream>
+#endif
 
 #include <unordered_map>
-#include <vector>
-#include <string>
-#include <string_view>
-
-#include <cctype>
-#include <cstddef>
-#include <utility>
 
 #include "lexer.hpp"
+#include "config.hpp"
 
 using std::vector;
 using std::unordered_map;
@@ -154,10 +150,13 @@ vector<Token> Lexer::tokenize() {
         Token token = scan_token();
         tokenized.push_back(token);
 
+        #ifdef LANG_DEBUG
         std::cout << "[" << token.name << "]"; 
         if (token.type == TokenType::Semicolon) { std::cout << '\n'; }
+        #endif
     };
 
+    tokenized.push_back(Token{TokenType::Eof, "", SourceLocation{offset, line}});
     return tokenized;
 }
 

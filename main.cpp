@@ -4,6 +4,7 @@
 #include <string_view>
 
 #include "lexer.hpp"
+#include "parser.hpp"
 
 using std::endl;
 using std::cout;
@@ -27,8 +28,12 @@ R"(
     };
 
     lang::DiagnosticEngine diagnostics;
+    
     lang::Lexer lexer(code, diagnostics);
-    lexer.tokenize();
+    auto tokens = lexer.tokenize();
+
+    lang::Parser parser(tokens, diagnostics);
+    auto parsed = parser.parse();
 
     if (diagnostics.has_diagnostics()) {
         diagnostics.print_all();

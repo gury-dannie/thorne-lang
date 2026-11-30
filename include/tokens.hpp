@@ -31,6 +31,7 @@ enum class TokenType {
 
     // Base
     Identifier,
+    Eof,
     Unknown
 };
 
