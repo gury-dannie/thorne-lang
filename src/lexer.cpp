@@ -54,9 +54,25 @@ Token Lexer::error_token(string message) const {
 
 TokenType Lexer::get_keyword(string_view keyword) {
     static const unordered_map<string_view, TokenType> keywords = {
+        // Keywords
+        {"for", TokenType::For},
+        {"in", TokenType::In},
+        
+        {"loop", TokenType::Loop},
+        {"while", TokenType::While},
+
+        {"if", TokenType::If},
+        {"else", TokenType::Else},
+
+        {"break", TokenType::Break},
+        {"continue", TokenType::Continue},
+
+        {"return", TokenType::Return},
+
         // Declarations
         {"let",   TokenType::Let},
         {"const", TokenType::Const},
+        {"func", TokenType::Func},
 
         // Types
         {"void",  TokenType::Void},
@@ -116,14 +132,13 @@ Token Lexer::scan_token() {
     // Symbol
     switch(c) {
         case '"': {
-            while (peek() != '"' && !is_at_end()) {
-                if (peek() == '\\' && peek(1) != '\0') {
+            while(peek() != '"' && !is_at_end()) {
+                if(peek() == '\\' && peek(1) != '\0') {
                     next();
                 }
                 next();
             }
-
-            if (is_at_end()) {
+            if(is_at_end()) {
                 return error_token("Unterminated string literal");
             }
 
@@ -134,14 +149,12 @@ Token Lexer::scan_token() {
             if (is_at_end() || peek() == '\'') {
                 return error_token("Empty char literal");
             }
-
-            if (peek() == '\\') {
+            if(peek() == '\\') {
                 next();
             }
-
+            
             next();
-
-            if (peek() != '\'') {
+            if(peek() != '\'') {
                 return error_token("Unterminated char literal");
             }
 
@@ -149,6 +162,9 @@ Token Lexer::scan_token() {
             return make_token(TokenType::CharLiteral);
         }
 
+        case '.':
+            if(peek() == '.') {next(); return make_token(TokenType::DotDot); }
+            return make_token(TokenType::Dot);
         case '=': return make_token(TokenType::Equal);
         
         case '+': return make_token(TokenType::Plus);

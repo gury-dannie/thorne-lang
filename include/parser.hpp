@@ -85,7 +85,7 @@ private:
 
     std::unique_ptr<ast::Expr> parse_unary();
     std::unique_ptr<ast::Expr> parse_primary();
-
+    
     // --- Parse Declarations ---
     ast::VarDecl parse_var_decl(bool is_const);
 public:

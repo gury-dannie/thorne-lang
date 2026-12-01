@@ -27,7 +27,7 @@ R"(
     let age = 5;
 )"
     };
-
+    
     lang::DiagnosticEngine diagnostics;
     
     lang::Lexer lexer(code, diagnostics);

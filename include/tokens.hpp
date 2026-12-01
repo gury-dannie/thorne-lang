@@ -8,7 +8,13 @@ namespace lang {
 
 enum class TokenType {
     // Keywords
-    Let, Const,
+    Let, Const, Func,
+
+    For, In,
+    While, Loop,
+    Continue, Break,
+    If, Else,
+    Return,
 
     // Types 
     Void,
