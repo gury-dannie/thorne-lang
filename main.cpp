@@ -18,12 +18,13 @@ int main(int argc, char** argv) {
 R"(
     let float a = 5.25;
     let float b = 15;
+    let int b = (2 + 2) * 2;
+    let int b = 2 + 2 * 2;
+    let int unary = -5;
     let str name = "hello world!"; 
     let char name = 'a';
     let char name = '\n';
-    
-    let char name = 'a;
-    let char name = "abc;
+    let age = 5;
 )"
     };
 

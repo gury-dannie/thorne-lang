@@ -27,11 +27,7 @@ private:
 
     // --- Helpers ---
     bool is_at_end() const { return offset >= source.size(); }
-    void skip_whitespace() { 
-        while(!is_at_end() && std::isspace(static_cast<unsigned char>(peek()))) {
-            next();
-        } 
-    };
+    void skip_whitespace();
 
     char next() {
         if (is_at_end()) return '\0';

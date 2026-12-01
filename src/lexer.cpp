@@ -14,12 +14,27 @@ using std::size_t;
 using std::string;
 using std::string_view;
 
-using std::isspace;
 using std::isdigit;
 using std::move;
 
 namespace lang {
 
+// --- Helpers ---
+void Lexer::skip_whitespace() {
+    while (!is_at_end()) {
+        if (std::isspace(static_cast<unsigned char>(peek()))) {
+            next();
+        } else if (peek() == '/' && peek(1) == '/') {
+            while (peek() != '\n' && !is_at_end()) {
+                next();
+            }
+        } else {
+            break;
+        }
+    }
+}
+
+// --- Tokenizer Helpers ---
 Token Lexer::make_token(TokenType type) const {
     return Token{
         .type = type,
@@ -39,13 +54,25 @@ Token Lexer::error_token(string message) const {
 
 TokenType Lexer::get_keyword(string_view keyword) {
     static const unordered_map<string_view, TokenType> keywords = {
-        {"int", TokenType::Int},
-        {"int64", TokenType::Int},
-        {"int32", TokenType::Int32},
+        // Declarations
+        {"let",   TokenType::Let},
+        {"const", TokenType::Const},
 
-        {"float", TokenType::Float},
-        {"float64", TokenType::Float},
-        {"float32", TokenType::Float32},
+        // Types
+        {"void",  TokenType::Void},
+        {"int",   TokenType::Int64},
+        {"i64",   TokenType::Int64},
+        {"i32",   TokenType::Int32},
+        {"float", TokenType::Float64},
+        {"f64",   TokenType::Float64},
+        {"f32",   TokenType::Float32},
+        {"bool",  TokenType::Bool},
+        {"char",  TokenType::Char},
+        {"str",   TokenType::Str},
+
+        // Literals
+        {"true",  TokenType::True},
+        {"false", TokenType::False},
     };
 
     if(auto it = keywords.find(keyword); it != keywords.end()) {
@@ -122,7 +149,7 @@ Token Lexer::scan_token() {
             return make_token(TokenType::CharLiteral);
         }
 
-        case '=': return make_token(TokenType::Equals);
+        case '=': return make_token(TokenType::Equal);
         
         case '+': return make_token(TokenType::Plus);
         case '-': return make_token(TokenType::Minus);
@@ -130,19 +157,29 @@ Token Lexer::scan_token() {
         case '*': return make_token(TokenType::Star);
         case '/': return make_token(TokenType::Slash);
 
+        case '&': return make_token(TokenType::Ampersand);
+        case '%': return make_token(TokenType::Percent);
+
         case '(': return make_token(TokenType::LParen);
         case ')': return make_token(TokenType::RParen);
+
+        case '[': return make_token(TokenType::LBracket);
+        case ']': return make_token(TokenType::RBracket);
 
         case '!': return make_token(TokenType::Bang);
         case ';': return make_token(TokenType::Semicolon);
 
-        default:  return error_token(std::string("Unexpected character '") + c + "'");;
+        default:  return error_token(string("Unexpected character '") + c + "'");
     }
 }
 
 vector<Token> Lexer::tokenize() {
     vector<Token> tokenized;
     
+    #ifdef LANG_DEBUG
+    std::cout << "--- LEXER ---\n";
+    #endif
+
     while(!is_at_end()) {
         skip_whitespace();
         if(is_at_end()) break;

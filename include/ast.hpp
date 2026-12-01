@@ -29,6 +29,7 @@ enum class TypeKind {
     Str,
 
     Ref, 
+    Ptr,
     
     Array,
     Custom
@@ -37,14 +38,20 @@ enum class TypeKind {
 struct TypeNode {
     TypeKind kind;
     std::string name;
-    std::shared_ptr<const TypeNode> inner; // arrays
+    std::shared_ptr<const TypeNode> inner; // arrays, refs, ptrs
 };
 using Type = std::shared_ptr<const TypeNode>;
 
 // Basic
 inline Type make_type(TypeKind kind) {
-    assert(kind != TypeKind::Array && kind != TypeKind::Custom);
+    assert(kind != TypeKind::Array && kind != TypeKind::Custom && 
+        kind != TypeKind::Ref && kind != TypeKind::Ptr);
     return std::make_shared<TypeNode>(TypeNode{.kind = kind});
+}
+// Pointers
+inline Type make_ptr(Type inner) {
+    assert(inner && "ptr inner type must be non-null");
+    return std::make_shared<TypeNode>(TypeNode{.kind = TypeKind::Ptr, .inner = std::move(inner)});
 }
 // References
 inline Type make_ref(Type inner) {
@@ -90,7 +97,7 @@ struct ExprStmt : Stmt {
 struct VarDecl : Stmt {
     std::string name;
     Type type;
-    std::unique_ptr<Expr> init; // Right part, after '='
+    std::unique_ptr<Expr> init; // nullptr if declared without '='
     bool is_const = false;
 
     explicit VarDecl(std::string n, Type t, std::unique_ptr<Expr> i = nullptr, bool is_const = false)
@@ -114,7 +121,7 @@ struct VarExpr : Expr {
     explicit VarExpr(std::string n) : name(std::move(n)) {}
 };
 
-// (!x , -x)
+// (!x , -x , *x , &x)
 struct UnaryExpr : Expr {
     TokenType op;
     std::unique_ptr<Expr> operand;

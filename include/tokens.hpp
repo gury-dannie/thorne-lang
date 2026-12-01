@@ -1,33 +1,46 @@
 #ifndef TOKENS_HPP
 #define TOKENS_HPP
 
+#include <cstddef>
 #include <string>
 
 namespace lang {
 
 enum class TokenType {
     // Keywords
-    Let,
+    Let, Const,
 
     // Types 
-    Int, Int32,
-    Float, Float32,
+    Void,
+
+    Int64, Int32,
+    Float64, Float32,
 
     Str, Char, Bool,
 
     // Type Literals
     IntLiteral, FloatLiteral,
     StrLiteral, CharLiteral,
-    BoolLiteral,
+    True, False,
 
     // Math signs
     Plus, Minus, 
     Star, Slash,
-    Equals, Bang,
+    Equal, Bang,
+    Ampersand, Percent,
     
+    // Comparison
+    Greater, Less,
+    GreaterEqual, LessEqual,
+
+    // Double signs
+    EqualEqual, BangEqual,
+    DotDot,
+
     // Syntax
-    Semicolon, 
+    Semicolon, Dot,
     LParen, RParen,
+    LBracket, RBracket,
 
     // Base
     Identifier,
