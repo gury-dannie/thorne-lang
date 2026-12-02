@@ -44,9 +44,11 @@ enum class TokenType {
     DotDot,
 
     // Syntax
-    Semicolon, Dot,
-    LParen, RParen,
-    LBracket, RBracket,
+    Semicolon, 
+    Dot, Comma,
+    LParen, RParen,     // ()
+    LBracket, RBracket, // []
+    LBrace, RBrace,     // {}
 
     // Base
     Identifier,

@@ -182,6 +182,9 @@ Token Lexer::scan_token() {
         case '[': return make_token(TokenType::LBracket);
         case ']': return make_token(TokenType::RBracket);
 
+        case '{': return make_token(TokenType::LBrace);
+        case '}': return make_token(TokenType::RBrace);
+
         case '!': return make_token(TokenType::Bang);
         case ';': return make_token(TokenType::Semicolon);
 

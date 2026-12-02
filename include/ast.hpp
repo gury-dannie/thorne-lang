@@ -87,38 +87,21 @@ struct Stmt {
     virtual ~Stmt() = default; 
 };
 
-// --- Declarations & Statements ---
-struct ExprStmt : Stmt {
-    std::unique_ptr<Expr> expr;
-
-    explicit ExprStmt(std::unique_ptr<Expr> e) : expr(std::move(e)) {}
-};
-
-struct VarDecl : Stmt {
-    std::string name;
-    Type type;
-    std::unique_ptr<Expr> init; // nullptr if declared without '='
-    bool is_const = false;
-
-    explicit VarDecl(std::string n, Type t, std::unique_ptr<Expr> i = nullptr, bool is_const = false)
-        : name(std::move(n)), type(std::move(t)), init(std::move(i)), is_const(is_const) {}
-};
-
-/// NOTE: for Params i'll do : `using Params = VarDecl;` 
-
 // --- Expressions ---
 struct LiteralExpr : Expr {
     using TypeValue = std::variant<int64_t, double, std::string, char, bool>;
     TypeValue value;
 
     template <typename T>
-    explicit LiteralExpr(T v) : value(std::move(v)) {} 
+    explicit LiteralExpr(T value) 
+        : value(std::move(value)) {} 
 };
 
 struct VarExpr : Expr {
     std::string name;
 
-    explicit VarExpr(std::string n) : name(std::move(n)) {}
+    explicit VarExpr(std::string name) 
+        : name(std::move(name)) {}
 };
 
 // (!x , -x , *x , &x)
@@ -126,8 +109,8 @@ struct UnaryExpr : Expr {
     TokenType op;
     std::unique_ptr<Expr> operand;
 
-    explicit UnaryExpr(TokenType o, std::unique_ptr<Expr> expr)
-        : op(o), operand(std::move(expr)) {}
+    explicit UnaryExpr(TokenType op, std::unique_ptr<Expr> operand)
+        : op(op), operand(std::move(operand)) {}
 };
 
 struct BinaryExpr : Expr { 
@@ -135,16 +118,57 @@ struct BinaryExpr : Expr {
     std::unique_ptr<Expr> left;
     std::unique_ptr<Expr> right;
 
-    explicit BinaryExpr(TokenType o, std::unique_ptr<Expr> l, std::unique_ptr<Expr> r)
-        : op(o), left(std::move(l)), right(std::move(r)) {}
+    explicit BinaryExpr(TokenType op, std::unique_ptr<Expr> left, std::unique_ptr<Expr> right)
+        : op(op), left(std::move(left)), right(std::move(right)) {}
+};
+
+// --- Statements ---
+struct ExprStmt : Stmt {
+    std::unique_ptr<Expr> expr;
+
+    explicit ExprStmt(std::unique_ptr<Expr> expr) 
+        : expr(std::move(expr)) {}
+};
+
+struct AssignStmt : Stmt {
+    std::unique_ptr<Expr> target;
+    std::unique_ptr<Expr> value;
+
+    explicit AssignStmt(std::unique_ptr<Expr> target, std::unique_ptr<Expr> value)
+        : target(std::move(target)), value(std::move(value)) {}
+};
+
+struct BlockStmt : Stmt {
+    std::vector<std::unique_ptr<Stmt>> stmts;
+
+    explicit BlockStmt(std::vector<std::unique_ptr<Stmt>> stmts) 
+        : stmts(std::move(stmts)) {}
+};
+// --- Declarations ---
+struct VarDecl : Stmt {
+    std::string name;
+    Type type;
+    std::unique_ptr<Expr> init; // nullptr if declared without '='
+    bool is_const = false;
+
+    explicit VarDecl(std::string name, Type type, std::unique_ptr<Expr> init = nullptr, bool is_const = false)
+        : name(std::move(name)), type(std::move(type)), init(std::move(init)), is_const(is_const) {}
+};
+using Param = VarDecl;
+
+struct FuncDecl : Stmt {
+    std::string name;
+    std::vector<Param> params;
+    Type return_type;
+    BlockStmt body;
+    explicit FuncDecl(std::string name, std::vector<Param> params, Type return_type, BlockStmt body) 
+        : name(std::move(name)), params(std::move(params)), return_type(std::move(return_type)), body(std::move(body)) {}
 };
 
 // --- Program ---
 struct Program {
     std::vector<ast::VarDecl> globals;
-    
-    /// TODO: Later
-    // std::vector<ast::FuncDecl> functions; 
+    std::vector<ast::FuncDecl> functions;
 };
 
 }

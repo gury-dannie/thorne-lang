@@ -5,6 +5,7 @@
 #include "parser.hpp"
 #include "config.hpp"
 
+using std::vector;
 using std::unique_ptr;
 using std::make_unique;
 using std::string;
@@ -16,6 +17,7 @@ using std::stod;
 
 namespace lang {
 
+// --- Internal Helpers ---
 namespace {
     char unescape_seq(char c) {
         switch (c) {
@@ -31,7 +33,6 @@ namespace {
     }
 
     char unescape_char(string_view raw) {
-        // raw is `'a'` or `'\n'`
         if (raw.size() >= 4 && raw[1] == '\\') return unescape_seq(raw[2]);
         return raw.size() >= 3 ? raw[1] : '\0';
     }
@@ -51,9 +52,9 @@ namespace {
     }
 }
 
-// --- Type Helpers ---
+// --- Type Parsing ---
 bool Parser::has_type() const {
-    switch(peek().type) {
+    switch (peek().type) {
         case TokenType::Void:
         case TokenType::Int32:
         case TokenType::Int64:
@@ -68,29 +69,30 @@ bool Parser::has_type() const {
             return true;
         case TokenType::Identifier:
             return peek(1).type == TokenType::Identifier;
-        default: 
+        default:
             return false;
     }
 }
+
 ast::Type Parser::parse_type() {
-    if(match(TokenType::Ampersand)) return ast::make_ref(parse_type());
-    if(match(TokenType::Star))      return ast::make_ptr(parse_type());
-    if(match(TokenType::LBracket)) {
+    if (match(TokenType::Ampersand)) return ast::make_ref(parse_type());
+    if (match(TokenType::Star))      return ast::make_ptr(parse_type());
+    if (match(TokenType::LBracket)) {
         ast::Type inner = parse_type();
         consume(TokenType::RBracket, "Expected ']' after array element type");
         return ast::make_array(move(inner));
     }
 
-    if(match(TokenType::Void))      return ast::make_type(ast::TypeKind::Void);
-    if(match(TokenType::Int32))     return ast::make_type(ast::TypeKind::Int32);
-    if(match(TokenType::Int64))     return ast::make_type(ast::TypeKind::Int64);
-    if(match(TokenType::Float32))   return ast::make_type(ast::TypeKind::Float32);
-    if(match(TokenType::Float64))   return ast::make_type(ast::TypeKind::Float64);
-    if(match(TokenType::Bool))      return ast::make_type(ast::TypeKind::Bool);
-    if(match(TokenType::Char))      return ast::make_type(ast::TypeKind::Char);
-    if(match(TokenType::Str))       return ast::make_type(ast::TypeKind::Str);
+    if (match(TokenType::Void))      return ast::make_type(ast::TypeKind::Void);
+    if (match(TokenType::Int32))     return ast::make_type(ast::TypeKind::Int32);
+    if (match(TokenType::Int64))     return ast::make_type(ast::TypeKind::Int64);
+    if (match(TokenType::Float32))   return ast::make_type(ast::TypeKind::Float32);
+    if (match(TokenType::Float64))   return ast::make_type(ast::TypeKind::Float64);
+    if (match(TokenType::Bool))      return ast::make_type(ast::TypeKind::Bool);
+    if (match(TokenType::Char))      return ast::make_type(ast::TypeKind::Char);
+    if (match(TokenType::Str))       return ast::make_type(ast::TypeKind::Str);
 
-    if(match(TokenType::Identifier)) {
+    if (match(TokenType::Identifier)) {
         return ast::make_custom(string(previous().name));
     }
 
@@ -98,42 +100,53 @@ ast::Type Parser::parse_type() {
     return nullptr;
 }
 
-// --- Parse Basics ---
+// --- Expressions ---
 unique_ptr<ast::Expr> Parser::parse_expr() { return parse_equality(); }
 
-unique_ptr<ast::Expr> Parser::parse_equality() { return parse_binary<&Parser::parse_comparison>(TokenType::EqualEqual, TokenType::BangEqual); }
-unique_ptr<ast::Expr> Parser::parse_comparison() { return parse_binary<&Parser::parse_term>(TokenType::Less, TokenType::LessEqual, TokenType::Greater, TokenType::GreaterEqual);}
+unique_ptr<ast::Expr> Parser::parse_equality() {
+    return parse_binary<&Parser::parse_comparison>(TokenType::EqualEqual, TokenType::BangEqual);
+}
 
-unique_ptr<ast::Expr> Parser::parse_term() { return parse_binary<&Parser::parse_factor>(TokenType::Plus, TokenType::Minus); }
-unique_ptr<ast::Expr> Parser::parse_factor() { return parse_binary<&Parser::parse_unary>(TokenType::Star, TokenType::Slash, TokenType::Percent); }
+unique_ptr<ast::Expr> Parser::parse_comparison() {
+    return parse_binary<&Parser::parse_term>(TokenType::Less, TokenType::LessEqual, TokenType::Greater, TokenType::GreaterEqual);
+}
+
+unique_ptr<ast::Expr> Parser::parse_term() {
+    return parse_binary<&Parser::parse_factor>(TokenType::Plus, TokenType::Minus);
+}
+
+unique_ptr<ast::Expr> Parser::parse_factor() {
+    return parse_binary<&Parser::parse_unary>(TokenType::Star, TokenType::Slash, TokenType::Percent);
+}
 
 unique_ptr<ast::Expr> Parser::parse_unary() {
-    if(match(TokenType::Minus, TokenType::Bang, TokenType::Star, TokenType::Ampersand)) {
+    if (match(TokenType::Minus, TokenType::Bang, TokenType::Star, TokenType::Ampersand)) {
         Token op = previous();
         auto expr = parse_unary();
         return make_node<ast::UnaryExpr>(op.location, op.type, move(expr));
     }
     return parse_primary();
 }
+
 unique_ptr<ast::Expr> Parser::parse_primary() {
     SourceLocation loc = peek().location;
 
     // Bool
-    if(match(TokenType::True))          return make_node<ast::LiteralExpr>(loc, true);
-    if(match(TokenType::False))         return make_node<ast::LiteralExpr>(loc, false);
+    if (match(TokenType::True))         return make_node<ast::LiteralExpr>(loc, true);
+    if (match(TokenType::False))        return make_node<ast::LiteralExpr>(loc, false);
 
     // Int & Float
-    if(match(TokenType::IntLiteral))    return make_node<ast::LiteralExpr>(loc, stoll(string(previous().name)));
-    if(match(TokenType::FloatLiteral))  return make_node<ast::LiteralExpr>(loc, stod(string(previous().name)));
+    if (match(TokenType::IntLiteral))   return make_node<ast::LiteralExpr>(loc, stoll(string(previous().name)));
+    if (match(TokenType::FloatLiteral)) return make_node<ast::LiteralExpr>(loc, stod(string(previous().name)));
 
     // String & Char
-    if(match(TokenType::CharLiteral))   return make_node<ast::LiteralExpr>(loc, unescape_char(previous().name));
-    if(match(TokenType::StrLiteral))    return make_node<ast::LiteralExpr>(loc, unescape_string(previous().name));
-    
+    if (match(TokenType::CharLiteral))  return make_node<ast::LiteralExpr>(loc, unescape_char(previous().name));
+    if (match(TokenType::StrLiteral))   return make_node<ast::LiteralExpr>(loc, unescape_string(previous().name));
+
     // Identifier
-    if(match(TokenType::Identifier))    return make_node<ast::VarExpr>(loc, string(previous().name));
-    
-    if(match(TokenType::LParen)) {
+    if (match(TokenType::Identifier))   return make_node<ast::VarExpr>(loc, string(previous().name));
+
+    if (match(TokenType::LParen)) {
         auto expr = parse_expr();
         consume(TokenType::RParen, "Expected ')' after expression");
         return expr;
@@ -144,15 +157,60 @@ unique_ptr<ast::Expr> Parser::parse_primary() {
     return nullptr;
 }
 
-// --- Parse Declarations ---
+// --- Statements ---
+unique_ptr<ast::Stmt> Parser::parse_stmt() {
+    if(match(TokenType::Let))       return make_unique<ast::VarDecl>(parse_var_decl(false));
+    if(match(TokenType::Const))     return make_unique<ast::VarDecl>(parse_var_decl(true));
+    if(match(TokenType::Func))      return make_unique<ast::FuncDecl>(parse_func_decl());
+    
+    if(check(TokenType::LBrace))    return make_unique<ast::BlockStmt>(parse_block());
+
+    return parse_expr_stmt();
+}
+
+unique_ptr<ast::Stmt> Parser::parse_expr_stmt() {
+    auto expr = parse_expr();
+    if(match(TokenType::Equal)) {
+        SourceLocation loc = previous().location;
+        auto value = parse_expr();
+
+        consume(TokenType::Semicolon, "Expected ';' after assignment");
+        return make_node<ast::AssignStmt>(loc, move(expr), move(value));
+    }
+
+    consume(TokenType::Semicolon, "Expected ';' after expression");
+    return make_node<ast::ExprStmt>(expr->loc, move(expr));
+}
+
+ast::BlockStmt Parser::parse_block() {
+    SourceLocation loc = previous().location;
+    consume(TokenType::LBrace, "Expected '{'");
+
+    vector<unique_ptr<ast::Stmt>> stmts;
+    while(!check(TokenType::RBrace) && !is_at_end()) {
+        stmts.push_back(parse_stmt());
+    }
+
+    consume(TokenType::RBrace, "Expected '}' after block");
+
+    ast::BlockStmt block(move(stmts));
+    block.loc = loc; 
+    return block;
+}
+
+// --- Declarations ---
 ast::VarDecl Parser::parse_var_decl(bool is_const) {
     SourceLocation loc = previous().location;
 
-    ast::Type type = has_type() ? parse_type() : nullptr;
+    ast::Type type = has_type() 
+        ? parse_type() 
+        : nullptr;
     const Token& name_token = consume(TokenType::Identifier, "Expected variable name");
     string name(name_token.name);
 
-    unique_ptr<ast::Expr> init = match(TokenType::Equal) ? parse_expr() : nullptr;
+    unique_ptr<ast::Expr> init = match(TokenType::Equal) 
+        ? parse_expr() 
+        : nullptr;
     consume(TokenType::Semicolon, "Expected ';' after variable declaration");
 
     ast::VarDecl decl(move(name), move(type), move(init), is_const);
@@ -160,24 +218,61 @@ ast::VarDecl Parser::parse_var_decl(bool is_const) {
     return decl;
 }
 
-// --- Parse ---
+ast::Param Parser::parse_param() {
+    SourceLocation loc = peek().location;
+
+    bool is_const = match(TokenType::Const);
+    ast::Type type = parse_type();
+    const Token& name_token = consume(TokenType::Identifier, "Expected parameter name");
+    string name(name_token.name);
+
+    unique_ptr<ast::Expr> init = match(TokenType::Equal) 
+        ? parse_expr() 
+        : nullptr;
+
+    ast::Param param(move(name), move(type), move(init), is_const);
+    param.loc = loc;
+    return param;
+}
+
+ast::FuncDecl Parser::parse_func_decl() {
+    SourceLocation loc = previous().location;
+
+    const Token& name_token = consume(TokenType::Identifier, "Expected function name");
+    string name(name_token.name);
+
+    consume(TokenType::LParen, "Expected '(' after function name");
+    vector<ast::Param> params;
+    if(!check(TokenType::RParen)) {
+        do {
+            params.push_back(parse_param());
+        } while(match(TokenType::Comma));
+    }
+
+    ast::Type return_type = !check(TokenType::LBrace) 
+        ? parse_type() 
+        : ast::make_type(ast::TypeKind::Void);
+
+    ast::BlockStmt body = parse_block();
+
+    ast::FuncDecl decl(move(name), move(params), move(return_type), move(body));
+    decl.loc = loc;
+    return decl;
+}
+
+// --- Entry Point ---
 ast::Program Parser::parse() {
     ast::Program program;
-    while(!is_at_end()) {
-        switch(peek().type) {
-            case TokenType::Let:
-                next();
-                program.globals.push_back(parse_var_decl(false));
-                break;
-            case TokenType::Const:
-                next();
-                program.globals.push_back(parse_var_decl(true));
-                break;
-                    
-            default:
-                diagnostics.report(Stage::Parser, peek().location, "Expected declaration");
-                next();
-                break;
+    while (!is_at_end()) {
+        if (match(TokenType::Let)) {
+            program.globals.push_back(parse_var_decl(false));
+        } else if (match(TokenType::Const)) {
+            program.globals.push_back(parse_var_decl(true));
+        } else if (match(TokenType::Func)) {
+            program.functions.push_back(parse_func_decl());
+        } else {
+            diagnostics.report(Stage::Parser, peek().location, "Expected declaration");
+            next();
         }
     }
 
@@ -202,7 +297,8 @@ ast::Program Parser::parse() {
         dump(dump, g.init.get());
     }
     #endif
+
     return program;
 }
 
-}
+} // namespace lang
