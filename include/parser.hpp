@@ -45,7 +45,7 @@ private:
     const Token& previous() const {
         return tokens[current - 1];
     }
-    const Token& consume(TokenType type, std::string_view message) {
+    const Token& consume(TokenType type, std::string message) {
         if (check(type)) return next();
         diagnostics.report(Stage::Parser, peek().location, message);
         return peek();
@@ -89,7 +89,9 @@ private:
     // --- Statements ---
     std::unique_ptr<ast::Stmt> parse_stmt();
     std::unique_ptr<ast::Stmt> parse_expr_stmt();
+    
     ast::BlockStmt parse_block();
+    std::unique_ptr<ast::ReturnStmt> parse_return();
 
     // --- Declarations ---
     ast::VarDecl parse_var_decl(bool is_const);

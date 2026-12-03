@@ -144,6 +144,14 @@ struct BlockStmt : Stmt {
     explicit BlockStmt(std::vector<std::unique_ptr<Stmt>> stmts) 
         : stmts(std::move(stmts)) {}
 };
+
+struct ReturnStmt : Stmt {
+    std::unique_ptr<Expr> value; // nullptr if 'return;'
+
+    explicit ReturnStmt(std::unique_ptr<Expr> value = nullptr)
+        : value(std::move(value)) {}
+};
+
 // --- Declarations ---
 struct VarDecl : Stmt {
     std::string name;

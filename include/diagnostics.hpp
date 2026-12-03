@@ -7,17 +7,28 @@
 #include <vector>
 
 #include "tokens.hpp"
+#include "config.hpp"
 
 namespace lang {
 
 enum class Severity { Error, Warning, Note };
 enum class Stage { Lexer, Parser, Semantic, Codegen };
 
+inline std::ostream& operator<<(std::ostream& os, Stage stage) {
+    switch (stage) {
+        case Stage::Lexer:      return os << "Lexer";
+        case Stage::Parser:     return os << "Parser";
+        case Stage::Semantic:   return os << "Semantic";
+        case Stage::Codegen:    return os << "Codegen";
+    }
+    return os << "Unknown";
+}
+
 struct Diagnostic {
     Severity severity;
     Stage stage;
     SourceLocation location;
-    std::string_view message;
+    std::string message;
 };
 
 class DiagnosticEngine {
@@ -34,7 +45,7 @@ private:
         }
     }
 public:
-    void report(Stage stage, SourceLocation location, std::string_view message, Severity severity = Severity::Error) {
+    void report(Stage stage, SourceLocation location, std::string message, Severity severity = Severity::Error) {
         diagnostics.push_back(Diagnostic{
             .severity = severity,
             .stage = stage,
@@ -53,6 +64,9 @@ public:
 
     void print_all() const {
         for (const auto& diag : diagnostics) {
+            #ifdef LANG_DEBUG
+                std::cerr << "[" << diag.stage << "] ";
+            #endif
             std::cerr << "[" << to_string(diag.severity) << "] [Line " << diag.location.line << "] " << diag.message << '\n';
         }
     }

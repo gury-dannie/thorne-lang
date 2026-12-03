@@ -17,14 +17,16 @@ int main(int argc, char** argv) {
     string code = {
 R"(
     let float a = 5.25;
-    let float b = 15;
-    let int b = (2 + 2) * 2;
-    let int b = 2 + 2 * 2;
-    let int unary = -5;
-    let str name = "hello world!"; 
-    let char name = 'a';
-    let char name = '\n';
-    let age = 5;
+    
+    func add(int a, int b) int {
+        return a + b;
+    }
+
+    // Hello!
+    func main() {
+        a = 5;
+        return;
+    }
 )"
     };
     

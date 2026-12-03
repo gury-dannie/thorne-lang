@@ -162,14 +162,17 @@ unique_ptr<ast::Stmt> Parser::parse_stmt() {
     if(match(TokenType::Let))       return make_unique<ast::VarDecl>(parse_var_decl(false));
     if(match(TokenType::Const))     return make_unique<ast::VarDecl>(parse_var_decl(true));
     if(match(TokenType::Func))      return make_unique<ast::FuncDecl>(parse_func_decl());
-    
+
     if(check(TokenType::LBrace))    return make_unique<ast::BlockStmt>(parse_block());
+    if(match(TokenType::Return))    return parse_return();
 
     return parse_expr_stmt();
 }
 
 unique_ptr<ast::Stmt> Parser::parse_expr_stmt() {
     auto expr = parse_expr();
+    if (!expr) return nullptr;
+
     if(match(TokenType::Equal)) {
         SourceLocation loc = previous().location;
         auto value = parse_expr();
@@ -196,6 +199,14 @@ ast::BlockStmt Parser::parse_block() {
     ast::BlockStmt block(move(stmts));
     block.loc = loc; 
     return block;
+}
+
+std::unique_ptr<ast::ReturnStmt> Parser::parse_return() {
+    SourceLocation loc = previous().location;
+    unique_ptr<ast::Expr> value = !check(TokenType::Semicolon) ? parse_expr() : nullptr;
+
+    consume(TokenType::Semicolon, "Expected ';' after expression");
+    return make_node<ast::ReturnStmt>(loc, move(value));
 }
 
 // --- Declarations ---
@@ -248,6 +259,7 @@ ast::FuncDecl Parser::parse_func_decl() {
             params.push_back(parse_param());
         } while(match(TokenType::Comma));
     }
+    consume(TokenType::RParen, "Expected ')' after function parameters");
 
     ast::Type return_type = !check(TokenType::LBrace) 
         ? parse_type() 
@@ -277,7 +289,7 @@ ast::Program Parser::parse() {
     }
 
     #ifdef LANG_DEBUG
-    std::cout << "--- PARSER ---\n";
+    std::cout << "\n--- PARSER ---\n";
     auto dump = [](auto& self, const lang::ast::Expr* e, int d = 2) -> void {
         if (!e) return;
         std::cout << std::string(d * 2, ' ');
@@ -285,6 +297,8 @@ ast::Program Parser::parse() {
             std::visit([](const auto& v) { std::cout << v << '\n'; }, l->value);
         } else if (auto* v = dynamic_cast<const lang::ast::VarExpr*>(e)) {
             std::cout << v->name << '\n';
+        } else if (auto* f = dynamic_cast<const lang::ast::FuncDecl*>(e)) {
+            std::cout << f->name << '\n';
         } else if (auto* u = dynamic_cast<const lang::ast::UnaryExpr*>(e)) {
             std::cout << "Unary(" << (int)u->op << ")\n"; self(self, u->operand.get(), d + 1);
         } else if (auto* b = dynamic_cast<const lang::ast::BinaryExpr*>(e)) {
@@ -292,10 +306,41 @@ ast::Program Parser::parse() {
         }
     };
 
+    auto dump_stmt = [&](auto& self, const lang::ast::Stmt* s, int d = 2) -> void {
+        if (!s) return;
+        std::cout << std::string(d * 2, ' ');
+        if (auto* a = dynamic_cast<const lang::ast::AssignStmt*>(s)) {
+            std::cout << "Assign\n";
+            dump(dump, a->target.get(), d + 1);
+            dump(dump, a->value.get(), d + 1);
+        } else if (auto* r = dynamic_cast<const lang::ast::ReturnStmt*>(s)) {
+            std::cout << "Return\n";
+            dump(dump, r->value.get(), d + 1);
+        } else if (auto* v = dynamic_cast<const lang::ast::VarDecl*>(s)) {
+            std::cout << (v->is_const ? "const " : "let ") << v->name << '\n';
+            dump(dump, v->init.get(), d + 1);
+        } else if (auto* e = dynamic_cast<const lang::ast::ExprStmt*>(s)) {
+            std::cout << "ExprStmt\n";
+            dump(dump, e->expr.get(), d + 1);
+        } else if (auto* b = dynamic_cast<const lang::ast::BlockStmt*>(s)) {
+            std::cout << "Block\n";
+            for (const auto& inner : b->stmts) self(self, inner.get(), d + 1);
+        }
+    };
+
+
     for (const auto& g : program.globals) {
         std::cout << (g.is_const ? "const " : "let ") << g.name << (g.type ? " [typed]\n" : " [auto]\n");
         dump(dump, g.init.get());
     }
+
+    for (const auto& f : program.functions) {
+        std::cout << "func " << f.name << "(...)\n";
+        for (const auto& s : f.body.stmts) {
+            dump_stmt(dump_stmt, s.get());
+        }
+    }
+
     #endif
 
     return program;

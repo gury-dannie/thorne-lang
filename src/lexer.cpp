@@ -165,6 +165,8 @@ Token Lexer::scan_token() {
         case '.':
             if(peek() == '.') {next(); return make_token(TokenType::DotDot); }
             return make_token(TokenType::Dot);
+        case ',': return make_token(TokenType::Comma);
+        
         case '=': return make_token(TokenType::Equal);
         
         case '+': return make_token(TokenType::Plus);
