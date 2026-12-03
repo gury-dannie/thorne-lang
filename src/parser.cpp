@@ -125,7 +125,27 @@ unique_ptr<ast::Expr> Parser::parse_unary() {
         auto expr = parse_unary();
         return make_node<ast::UnaryExpr>(op.location, op.type, move(expr));
     }
-    return parse_primary();
+    return parse_postfix();
+}
+
+unique_ptr<ast::Expr> Parser::parse_postfix() {
+    auto expr = parse_primary();
+
+    while(match(TokenType::LParen)) {
+        SourceLocation loc = previous().location;
+        vector<unique_ptr<ast::Expr>> args;
+
+        if(!check(TokenType::RParen)) {
+            do {
+                args.push_back(parse_expr());
+            } while (match(TokenType::Comma) && !is_at_end());
+        }
+
+        consume(TokenType::RParen, "Expected ')' after arguments");
+        expr = make_node<ast::CallExpr>(loc, move(expr), move(args));
+    }
+    
+    return expr;
 }
 
 unique_ptr<ast::Expr> Parser::parse_primary() {
@@ -303,6 +323,12 @@ ast::Program Parser::parse() {
             std::cout << "Unary(" << (int)u->op << ")\n"; self(self, u->operand.get(), d + 1);
         } else if (auto* b = dynamic_cast<const lang::ast::BinaryExpr*>(e)) {
             std::cout << "Bin(" << (int)b->op << ")\n"; self(self, b->left.get(), d + 1); self(self, b->right.get(), d + 1);
+        } else if (auto* c = dynamic_cast<const lang::ast::CallExpr*>(e)) {
+            std::cout << "Call\n";
+            self(self, c->callee.get(), d + 1);
+            for (const auto& arg : c->args) {
+                self(self, arg.get(), d + 1);
+            }
         }
     };
 
@@ -340,7 +366,6 @@ ast::Program Parser::parse() {
             dump_stmt(dump_stmt, s.get());
         }
     }
-
     #endif
 
     return program;

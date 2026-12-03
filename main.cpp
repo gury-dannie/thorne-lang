@@ -25,6 +25,7 @@ R"(
     // Hello!
     func main() {
         a = 5;
+        add(a, 5);
         return;
     }
 )"

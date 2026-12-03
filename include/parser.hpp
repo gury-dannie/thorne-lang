@@ -84,6 +84,7 @@ private:
     std::unique_ptr<ast::Expr> parse_factor();
 
     std::unique_ptr<ast::Expr> parse_unary();
+    std::unique_ptr<ast::Expr> parse_postfix();
     std::unique_ptr<ast::Expr> parse_primary();
 
     // --- Statements ---

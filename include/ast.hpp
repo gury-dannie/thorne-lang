@@ -122,6 +122,14 @@ struct BinaryExpr : Expr {
         : op(op), left(std::move(left)), right(std::move(right)) {}
 };
 
+struct CallExpr : Expr {
+    std::unique_ptr<Expr> callee;
+    std::vector<std::unique_ptr<Expr>> args;
+    
+    explicit CallExpr(std::unique_ptr<Expr> callee, std::vector<std::unique_ptr<Expr>> args) 
+        : callee(std::move(callee)), args(std::move(args)) {}
+};
+
 // --- Statements ---
 struct ExprStmt : Stmt {
     std::unique_ptr<Expr> expr;
