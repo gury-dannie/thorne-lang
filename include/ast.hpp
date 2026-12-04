@@ -160,6 +160,15 @@ struct ReturnStmt : Stmt {
         : value(std::move(value)) {}
 };
 
+struct IfStmt : Stmt {
+    std::unique_ptr<Expr> cond;
+    BlockStmt then_branch;
+    std::unique_ptr<Stmt> else_branch;
+
+    explicit IfStmt(std::unique_ptr<Expr> cond, BlockStmt then_branch, std::unique_ptr<Stmt> else_branch) 
+        : cond(std::move(cond)), then_branch(std::move(then_branch)), else_branch(std::move(else_branch)) {}
+};
+
 // --- Declarations ---
 struct VarDecl : Stmt {
     std::string name;
