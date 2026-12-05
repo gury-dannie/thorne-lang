@@ -46,3 +46,5 @@ const FuncSymbol* SymbolTable::lookup_func(const string& name) const {
     }
     return nullptr;
 }
+
+}

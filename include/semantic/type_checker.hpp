@@ -19,10 +19,10 @@ private:
     std::size_t loop_depth = 0;
 
     void error(SourceLocation loc, std::string message) const;
-    
+
     // --- Type Helpers ---
     //   ast::same_type - for type checking
-    bool is_numberic(const ast::Type& type) const;
+    bool is_numeric(const ast::Type& type) const;
     bool is_integer(const ast::Type& type) const;
     bool is_float(const ast::Type& type) const;
     bool is_bool(const ast::Type& type) const;
