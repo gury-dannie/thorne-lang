@@ -110,7 +110,8 @@ struct UnaryExpr : Expr {
     std::unique_ptr<Expr> operand;
 
     explicit UnaryExpr(TokenType op, std::unique_ptr<Expr> operand)
-        : op(op), operand(std::move(operand)) {}
+        : op(op), 
+          operand(std::move(operand)) {}
 };
 
 struct BinaryExpr : Expr { 
@@ -119,7 +120,9 @@ struct BinaryExpr : Expr {
     std::unique_ptr<Expr> right;
 
     explicit BinaryExpr(TokenType op, std::unique_ptr<Expr> left, std::unique_ptr<Expr> right)
-        : op(op), left(std::move(left)), right(std::move(right)) {}
+        : op(op), 
+          left(std::move(left)), 
+          right(std::move(right)) {}
 };
 
 struct CallExpr : Expr {
@@ -127,7 +130,8 @@ struct CallExpr : Expr {
     std::vector<std::unique_ptr<Expr>> args;
     
     explicit CallExpr(std::unique_ptr<Expr> callee, std::vector<std::unique_ptr<Expr>> args) 
-        : callee(std::move(callee)), args(std::move(args)) {}
+        : callee(std::move(callee)), 
+          args(std::move(args)) {}
 };
 
 // --- Statements ---
@@ -143,7 +147,8 @@ struct AssignStmt : Stmt {
     std::unique_ptr<Expr> value;
 
     explicit AssignStmt(std::unique_ptr<Expr> target, std::unique_ptr<Expr> value)
-        : target(std::move(target)), value(std::move(value)) {}
+        : target(std::move(target)), 
+          value(std::move(value)) {}
 };
 
 struct BlockStmt : Stmt {
@@ -166,8 +171,45 @@ struct IfStmt : Stmt {
     std::unique_ptr<Stmt> else_branch;
 
     explicit IfStmt(std::unique_ptr<Expr> cond, BlockStmt then_branch, std::unique_ptr<Stmt> else_branch) 
-        : cond(std::move(cond)), then_branch(std::move(then_branch)), else_branch(std::move(else_branch)) {}
+        : cond(std::move(cond)), 
+          then_branch(std::move(then_branch)), 
+          else_branch(std::move(else_branch)) {}
 };
+
+struct LoopStmt : Stmt {
+    BlockStmt body;
+
+    explicit LoopStmt(BlockStmt body)
+        : body(std::move(body)) {}
+};
+
+struct WhileStmt : Stmt {
+    std::unique_ptr<Expr> cond;
+    BlockStmt body;
+
+    explicit WhileStmt(std::unique_ptr<Expr> cond, BlockStmt body) 
+        : cond(std::move(cond)), 
+          body(std::move(body)) {}
+};
+
+
+struct ForStmt : Stmt {
+    std::string var_name;
+    std::unique_ptr<Expr> start;
+    std::unique_ptr<Expr> end;
+    std::unique_ptr<Expr> step;
+    BlockStmt body;
+
+    explicit ForStmt(std::string var_name, std::unique_ptr<Expr> start, std::unique_ptr<Expr> end, std::unique_ptr<Expr> step, BlockStmt body) 
+        : var_name(std::move(var_name)), 
+          start(std::move(start)), 
+          end(std::move(end)), 
+          step(std::move(step)), 
+          body(std::move(body)) {}
+};
+
+struct BreakStmt : Stmt {};
+struct ContinueStmt : Stmt {};
 
 // --- Declarations ---
 struct VarDecl : Stmt {
@@ -177,7 +219,10 @@ struct VarDecl : Stmt {
     bool is_const = false;
 
     explicit VarDecl(std::string name, Type type, std::unique_ptr<Expr> init = nullptr, bool is_const = false)
-        : name(std::move(name)), type(std::move(type)), init(std::move(init)), is_const(is_const) {}
+        : name(std::move(name)), 
+          type(std::move(type)), 
+          init(std::move(init)), 
+          is_const(is_const) {}
 };
 using Param = VarDecl;
 
@@ -187,7 +232,10 @@ struct FuncDecl : Stmt {
     Type return_type;
     BlockStmt body;
     explicit FuncDecl(std::string name, std::vector<Param> params, Type return_type, BlockStmt body) 
-        : name(std::move(name)), params(std::move(params)), return_type(std::move(return_type)), body(std::move(body)) {}
+        : name(std::move(name)), 
+          params(std::move(params)), 
+          return_type(std::move(return_type)), 
+          body(std::move(body)) {}
 };
 
 // --- Program ---

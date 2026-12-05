@@ -40,7 +40,7 @@ private:
     }
 
     // --- Tokenizer Helpers ---
-    TokenType get_keyword(std::string_view keyword);
+    TokenType get_keyword(std::string_view keyword) const;
 
     Token scan_token();
     Token make_token(TokenType type) const;

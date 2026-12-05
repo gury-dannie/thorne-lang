@@ -52,7 +52,7 @@ Token Lexer::error_token(string message) const {
     return make_token(TokenType::Unknown);
 } // For DiagnosticEngine
 
-TokenType Lexer::get_keyword(string_view keyword) {
+TokenType Lexer::get_keyword(string_view keyword) const {
     static const unordered_map<string_view, TokenType> keywords = {
         // Keywords
         {"for", TokenType::For},

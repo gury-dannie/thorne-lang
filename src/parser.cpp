@@ -221,12 +221,70 @@ ast::BlockStmt Parser::parse_block() {
     return block;
 }
 
-std::unique_ptr<ast::ReturnStmt> Parser::parse_return() {
+std::unique_ptr<ast::Stmt> Parser::parse_return() {
     SourceLocation loc = previous().location;
-    unique_ptr<ast::Expr> value = !check(TokenType::Semicolon) ? parse_expr() : nullptr;
+    unique_ptr<ast::Expr> value = !check(TokenType::Semicolon) 
+        ? parse_expr() 
+        : nullptr;
 
     consume(TokenType::Semicolon, "Expected ';' after expression");
     return make_node<ast::ReturnStmt>(loc, move(value));
+}
+// if <cond> {}
+std::unique_ptr<ast::Stmt> Parser::parse_if() {
+    SourceLocation loc = previous().location;
+    auto cond = parse_expr();
+    ast::BlockStmt then_branch = parse_block();
+
+    unique_ptr<ast::Stmt> else_branch = nullptr;
+    if(match(TokenType::Else)) {
+        else_branch = match(TokenType::If) 
+            ? parse_if() 
+            : make_unique<ast::BlockStmt>(parse_block());
+    }
+    return make_node<ast::IfStmt>(loc, move(cond), move(then_branch), move(else_branch));
+}
+// loop {}
+std::unique_ptr<ast::Stmt> Parser::parse_loop() {
+    SourceLocation loc = previous().location;
+    ast::BlockStmt body = parse_block();
+    return make_node<ast::LoopStmt>(loc, move(body));
+}
+// while <cond> {}
+std::unique_ptr<ast::Stmt> Parser::parse_while() {
+    SourceLocation loc = previous().location;
+    auto cond = parse_expr();
+    ast::BlockStmt body = parse_block();
+    return make_node<ast::WhileStmt>(loc, move(cond), move(body));
+}
+// for i in start..end..step {}
+std::unique_ptr<ast::Stmt> Parser::parse_for() {
+    SourceLocation loc = previous().location;
+    const Token& var_token = consume(TokenType::Identifier, "Expected loop variable name");
+    string var_name(var_token.name);
+
+    consume(TokenType::In, "Expected 'in' after loop variable");
+    auto start = parse_expr();
+    consume(TokenType::DotDot, "Expected '..' in range");
+    auto end = parse_expr();
+
+    unique_ptr<ast::Expr> step = match(TokenType::DotDot) 
+        ? parse_expr() 
+        : make_node<ast::LiteralExpr>(loc, int64_t{1});
+    
+    auto body = parse_block();
+    return make_node<ast::ForStmt>(loc, move(var_name), move(start), move(end), move(step), move(body));
+}
+
+std::unique_ptr<ast::Stmt> Parser::parse_break() {
+    SourceLocation loc = previous().location;
+    consume(TokenType::Semicolon, "Expected ';' after 'break'");
+    return make_node<ast::BreakStmt>(loc);
+}
+std::unique_ptr<ast::Stmt> Parser::parse_continue() {
+    SourceLocation loc = previous().location;
+    consume(TokenType::Semicolon, "Expected ';' after 'continue'");
+    return make_node<ast::ContinueStmt>(loc);
 }
 
 // --- Declarations ---

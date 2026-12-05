@@ -5,3 +5,7 @@ out/
 
 # Binaries
 *.exe
+*.obj
+*.o
+*.lib
+*.a

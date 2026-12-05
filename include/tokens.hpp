@@ -42,6 +42,7 @@ enum class TokenType {
     // Double signs
     EqualEqual, BangEqual,
     DotDot,
+    AmpersandAmpersand, PipePipe,
 
     // Syntax
     Semicolon, 

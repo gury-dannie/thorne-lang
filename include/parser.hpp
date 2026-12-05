@@ -4,7 +4,6 @@
 #include <memory>
 #include <vector>
 #include <string>
-#include <string_view>
 
 #include <cctype>
 #include <cstddef>
@@ -92,7 +91,16 @@ private:
     std::unique_ptr<ast::Stmt> parse_expr_stmt();
     
     ast::BlockStmt parse_block();
-    std::unique_ptr<ast::ReturnStmt> parse_return();
+    std::unique_ptr<ast::Stmt> parse_return();
+
+    std::unique_ptr<ast::Stmt> parse_if();
+    
+    std::unique_ptr<ast::Stmt> parse_loop();
+    std::unique_ptr<ast::Stmt> parse_while();
+    std::unique_ptr<ast::Stmt> parse_for();
+
+    std::unique_ptr<ast::Stmt> parse_break();
+    std::unique_ptr<ast::Stmt> parse_continue();
 
     // --- Declarations ---
     ast::VarDecl parse_var_decl(bool is_const);
