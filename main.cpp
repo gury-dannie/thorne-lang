@@ -5,6 +5,8 @@
 
 #include "lexer.hpp"
 #include "parser.hpp"
+#include "semantic/type_checker.hpp"
+#include "codegen.hpp"
 
 using std::endl;
 using std::cout;
@@ -39,6 +41,13 @@ R"(
     lang::Parser parser(tokens, diagnostics);
     auto parsed = parser.parse();
 
+    lang::TypeChecker typechecker(diagnostics);
+    typechecker.check(parsed);
+
+    lang::Codegen codegen;
+    codegen.generate(parsed);
+    codegen.print_ir(); 
+    
     if (diagnostics.has_diagnostics()) {
         diagnostics.print_all();
     }
